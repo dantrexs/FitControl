@@ -11,6 +11,11 @@ public class MembresiaBasica extends Membresia {
                            int clasesGrupales) {
 
         super(codigo, fechaInicio, duracionMeses, socio);
+
+        if (clasesGrupales < 0 || clasesGrupales > 12) {
+            throw new IllegalArgumentException("Las clases grupales deben ser entre 0 y 12");
+        }
+
         this.clasesGrupales = clasesGrupales;
     }
 
@@ -19,6 +24,10 @@ public class MembresiaBasica extends Membresia {
     }
 
     public void setClasesGrupales(int clasesGrupales) {
+        if (clasesGrupales < 0 || clasesGrupales > 12) {
+            throw new IllegalArgumentException("Las clases grupales deben ser entre 0 y 12");
+        }
+
         this.clasesGrupales = clasesGrupales;
     }
 

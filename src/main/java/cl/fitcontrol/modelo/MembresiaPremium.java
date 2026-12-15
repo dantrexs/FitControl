@@ -11,6 +11,11 @@ public class MembresiaPremium extends Membresia {
                             int clasesPersonalizadas) {
 
         super(codigo, fechaInicio, duracionMeses, socio);
+
+        if (clasesPersonalizadas < 0 || clasesPersonalizadas > 20) {
+            throw new IllegalArgumentException("Las clases personalizadas deben ser entre 0 y 20");
+        }
+
         this.clasesPersonalizadas = clasesPersonalizadas;
     }
 
@@ -19,6 +24,10 @@ public class MembresiaPremium extends Membresia {
     }
 
     public void setClasesPersonalizadas(int clasesPersonalizadas) {
+        if (clasesPersonalizadas < 0 || clasesPersonalizadas > 20) {
+            throw new IllegalArgumentException("Las clases personalizadas deben ser entre 0 y 20");
+        }
+
         this.clasesPersonalizadas = clasesPersonalizadas;
     }
 

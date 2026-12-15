@@ -13,6 +13,22 @@ public abstract class Membresia implements Contratable {
     public Membresia(String codigo, LocalDate fechaInicio,
                      int duracionMeses, Socio socio) {
 
+        if (codigo == null || codigo.isEmpty()) {
+            throw new IllegalArgumentException("El codigo es obligatorio");
+        }
+
+        if (duracionMeses < 1 || duracionMeses > 24) {
+            throw new IllegalArgumentException("La duracion debe ser entre 1 y 24 meses");
+        }
+
+        if (fechaInicio == null) {
+            throw new IllegalArgumentException("La fecha es obligatoria");
+        }
+
+        if (socio == null) {
+            throw new IllegalArgumentException("Debe seleccionar un socio");
+        }
+
         this.codigo = codigo;
         this.fechaInicio = fechaInicio;
         this.duracionMeses = duracionMeses;
@@ -41,10 +57,16 @@ public abstract class Membresia implements Contratable {
     }
 
     public void setEstado(String estado) {
+        if (estado == null || estado.isEmpty()) {
+            throw new IllegalArgumentException("El estado es obligatorio");
+        }
         this.estado = estado;
     }
 
     public void setDuracionMeses(int duracionMeses) {
+        if (duracionMeses < 1 || duracionMeses > 24) {
+            throw new IllegalArgumentException("La duracion debe ser entre 1 y 24 meses");
+        }
         this.duracionMeses = duracionMeses;
     }
 }
