@@ -1,87 +1,173 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns:fx="http://javafx.com/fxml"
+<AnchorPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="cl.fitcontrol.controlador.PrincipalController"
-            prefWidth="900" prefHeight="650">
+            prefWidth="950.0"
+            prefHeight="650.0">
 
-    <top>
-        <VBox alignment="CENTER" spacing="8" style="-fx-padding: 20;">
-            <Label text="FITCONTROL"
-                   style="-fx-font-size: 28px; -fx-font-weight: bold;"/>
-            <Label text="Sistema de Gestion de Gimnasio"/>
+    <children>
+        <VBox spacing="15.0"
+              AnchorPane.topAnchor="15.0"
+              AnchorPane.bottomAnchor="15.0"
+              AnchorPane.leftAnchor="15.0"
+              AnchorPane.rightAnchor="15.0">
+
+            <Label text="FITCONTROL - GESTION DE GIMNASIO"
+                   style="-fx-font-size: 22px; -fx-font-weight: bold;"/>
+
+            <TabPane VBox.vgrow="ALWAYS">
+
+                <tabs>
+                    <Tab text="Socios" closable="false">
+                        <content>
+                            <VBox spacing="12.0" style="-fx-padding: 15px;">
+
+                                <Label text="Administracion de Socios"
+                                       style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+                                <HBox spacing="10.0">
+                                    <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                        <Label text="RUT"/>
+                                        <TextField fx:id="txtRut" promptText="Ingrese RUT"/>
+                                    </VBox>
+
+                                    <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                        <Label text="Nombre"/>
+                                        <TextField fx:id="txtNombre" promptText="Ingrese nombre"/>
+                                    </VBox>
+                                </HBox>
+
+                                <HBox spacing="10.0">
+                                    <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                        <Label text="Telefono"/>
+                                        <TextField fx:id="txtTelefono" promptText="Ingrese telefono"/>
+                                    </VBox>
+
+                                    <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                        <Label text="Correo"/>
+                                        <TextField fx:id="txtCorreo" promptText="Ingrese correo"/>
+                                    </VBox>
+                                </HBox>
+
+                                <HBox spacing="10.0">
+                                    <Button text="Registrar" onAction="#registrarSocio"/>
+                                    <Button text="Modificar" onAction="#modificarSocio"/>
+                                    <Button text="Eliminar" onAction="#eliminarSocio"/>
+                                    <Button text="Limpiar" onAction="#limpiarCamposSocio"/>
+                                </HBox>
+
+                                <Label text="Lista de Socios"
+                                       style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+
+                                <TableView fx:id="tablaSocios" VBox.vgrow="ALWAYS">
+                                    <columns>
+                                        <TableColumn fx:id="colRut" text="RUT" prefWidth="150.0"/>
+                                        <TableColumn fx:id="colNombre" text="Nombre" prefWidth="220.0"/>
+                                        <TableColumn fx:id="colTelefono" text="Telefono" prefWidth="130.0"/>
+                                        <TableColumn fx:id="colCorreo" text="Correo" prefWidth="300.0"/>
+                                    </columns>
+                                </TableView>
+
+                            </VBox>
+                        </content>
+                    </Tab>
+
+                    <Tab text="Membresias" closable="false">
+                        <content>
+                            <VBox spacing="12.0" style="-fx-padding: 15px;">
+
+                                <Label text="Administracion de Membresias"
+                                       style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+                                <HBox spacing="10.0">
+                                    <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                        <Label text="Codigo de Membresia"/>
+                                        <TextField fx:id="txtCodigo" promptText="Ejemplo: BAS-001"/>
+                                    </VBox>
+
+                                    <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                        <Label text="Fecha de Inicio"/>
+                                        <DatePicker fx:id="fechaInicio"
+                                                    promptText="Seleccione fecha"
+                                                    maxWidth="Infinity"/>
+                                    </VBox>
+
+                                    <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                        <Label text="Duracion (meses)"/>
+                                        <TextField fx:id="txtDuracion" promptText="1 a 24"/>
+                                    </VBox>
+                                </HBox>
+
+                                <HBox spacing="10.0">
+                                    <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                        <Label text="Socio"/>
+                                        <ComboBox fx:id="cmbSocio"
+                                                  promptText="Seleccione socio"
+                                                  maxWidth="Infinity"/>
+                                    </VBox>
+
+                                    <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                        <Label text="Tipo de Membresia"/>
+                                        <ComboBox fx:id="cmbTipo"
+                                                  promptText="Seleccione tipo"
+                                                  maxWidth="Infinity"/>
+                                    </VBox>
+                                </HBox>
+
+                                <HBox spacing="10.0">
+                                    <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                        <Label text="Cantidad de Clases"/>
+                                        <TextField fx:id="txtCantidadClases"
+                                                   promptText="Ingrese cantidad"/>
+                                    </VBox>
+
+                                    <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                        <Label text="Estado"/>
+                                        <ComboBox fx:id="cmbEstado"
+                                                  promptText="Seleccione estado"
+                                                  maxWidth="Infinity"/>
+                                    </VBox>
+                                </HBox>
+
+                                <HBox spacing="10.0">
+                                    <Button text="Registrar" onAction="#registrarMembresia"/>
+                                    <Button text="Modificar" onAction="#modificarMembresia"/>
+                                    <Button text="Eliminar" onAction="#eliminarMembresia"/>
+                                    <Button text="Limpiar" onAction="#limpiarCamposMembresia"/>
+                                </HBox>
+
+                                <Label text="Lista de Membresias"
+                                       style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+
+                                <TableView fx:id="tablaMembresias" VBox.vgrow="ALWAYS">
+                                    <columns>
+                                        <TableColumn fx:id="colCodigo" text="Codigo" prefWidth="150.0"/>
+                                        <TableColumn fx:id="colTipo" text="Tipo" prefWidth="130.0"/>
+                                        <TableColumn fx:id="colDuracion" text="Duracion" prefWidth="100.0"/>
+                                        <TableColumn fx:id="colEstado" text="Estado" prefWidth="130.0"/>
+                                        <TableColumn fx:id="colPrecio" text="Precio Total" prefWidth="150.0"/>
+                                    </columns>
+                                </TableView>
+
+                            </VBox>
+                        </content>
+                    </Tab>
+                </tabs>
+            </TabPane>
         </VBox>
-    </top>
-
-    <center>
-        <TabPane>
-
-            <Tab text="Socios" closable="false">
-                <VBox spacing="12" style="-fx-padding: 20;">
-
-                    <Label text="Administracion de Socios"
-                           style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
-
-                    <TextField fx:id="txtRut" promptText="RUT"/>
-                    <TextField fx:id="txtNombre" promptText="Nombre completo"/>
-                    <TextField fx:id="txtTelefono" promptText="Telefono"/>
-                    <TextField fx:id="txtCorreo" promptText="Correo"/>
-
-                    <HBox spacing="10">
-                        <Button text="Registrar" onAction="#registrarSocio"/>
-                        <Button text="Modificar" onAction="#modificarSocio"/>
-                        <Button text="Eliminar" onAction="#eliminarSocio"/>
-                        <Button text="Limpiar" onAction="#limpiarCampos"/>
-                    </HBox>
-
-                    <TableView fx:id="tablaSocios" VBox.vgrow="ALWAYS">
-                        <columns>
-                            <TableColumn fx:id="colRut" text="RUT" prefWidth="150"/>
-                            <TableColumn fx:id="colNombre" text="Nombre" prefWidth="200"/>
-                            <TableColumn fx:id="colTelefono" text="Telefono" prefWidth="150"/>
-                            <TableColumn fx:id="colCorreo" text="Correo" prefWidth="250"/>
-                        </columns>
-                    </TableView>
-
-                </VBox>
-            </Tab>
-
-            <Tab text="Membresias" closable="false">
-                <VBox spacing="12" style="-fx-padding: 20;">
-
-                    <Label text="Administracion de Membresias"
-                           style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
-
-                    <TextField promptText="Codigo de membresia"/>
-                    <DatePicker promptText="Fecha de inicio"/>
-                    <TextField promptText="Duracion en meses"/>
-                    <ComboBox promptText="Seleccionar socio"/>
-                    <ComboBox promptText="Tipo de membresia"/>
-                    <TextField promptText="Cantidad de clases"/>
-                    <ComboBox promptText="Estado de membresia"/>
-
-                    <HBox spacing="10">
-                        <Button text="Registrar"/>
-                        <Button text="Modificar"/>
-                        <Button text="Eliminar"/>
-                        <Button text="Limpiar"/>
-                    </HBox>
-
-                    <TableView VBox.vgrow="ALWAYS">
-                        <columns>
-                            <TableColumn text="Codigo" prefWidth="150"/>
-                            <TableColumn text="Tipo" prefWidth="150"/>
-                            <TableColumn text="Duracion" prefWidth="150"/>
-                            <TableColumn text="Estado" prefWidth="150"/>
-                        </columns>
-                    </TableView>
-
-                </VBox>
-            </Tab>
-
-        </TabPane>
-    </center>
-
-</BorderPane>
+    </children>
+</AnchorPane>
