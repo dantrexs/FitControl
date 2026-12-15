@@ -4,14 +4,14 @@
 <?import javafx.scene.layout.*?>
 
 <BorderPane xmlns:fx="http://javafx.com/fxml"
-            prefWidth="850" prefHeight="550">
+            fx:controller="cl.fitcontrol.controlador.PrincipalController"
+            prefWidth="900" prefHeight="650">
 
     <top>
         <VBox alignment="CENTER" spacing="8" style="-fx-padding: 20;">
             <Label text="FITCONTROL"
                    style="-fx-font-size: 28px; -fx-font-weight: bold;"/>
-            <Label text="Sistema de Gestion de Gimnasio"
-                   style="-fx-font-size: 14px;"/>
+            <Label text="Sistema de Gestion de Gimnasio"/>
         </VBox>
     </top>
 
@@ -24,24 +24,24 @@
                     <Label text="Administracion de Socios"
                            style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
 
-                    <TextField promptText="RUT"/>
-                    <TextField promptText="Nombre completo"/>
-                    <TextField promptText="Telefono"/>
-                    <TextField promptText="Correo"/>
+                    <TextField fx:id="txtRut" promptText="RUT"/>
+                    <TextField fx:id="txtNombre" promptText="Nombre completo"/>
+                    <TextField fx:id="txtTelefono" promptText="Telefono"/>
+                    <TextField fx:id="txtCorreo" promptText="Correo"/>
 
                     <HBox spacing="10">
-                        <Button text="Registrar"/>
-                        <Button text="Modificar"/>
-                        <Button text="Eliminar"/>
-                        <Button text="Limpiar"/>
+                        <Button text="Registrar" onAction="#registrarSocio"/>
+                        <Button text="Modificar" onAction="#modificarSocio"/>
+                        <Button text="Eliminar" onAction="#eliminarSocio"/>
+                        <Button text="Limpiar" onAction="#limpiarCampos"/>
                     </HBox>
 
-                    <TableView VBox.vgrow="ALWAYS">
+                    <TableView fx:id="tablaSocios" VBox.vgrow="ALWAYS">
                         <columns>
-                            <TableColumn text="RUT" prefWidth="150"/>
-                            <TableColumn text="Nombre" prefWidth="200"/>
-                            <TableColumn text="Telefono" prefWidth="150"/>
-                            <TableColumn text="Correo" prefWidth="250"/>
+                            <TableColumn fx:id="colRut" text="RUT" prefWidth="150"/>
+                            <TableColumn fx:id="colNombre" text="Nombre" prefWidth="200"/>
+                            <TableColumn fx:id="colTelefono" text="Telefono" prefWidth="150"/>
+                            <TableColumn fx:id="colCorreo" text="Correo" prefWidth="250"/>
                         </columns>
                     </TableView>
 
@@ -56,15 +56,10 @@
 
                     <TextField promptText="Codigo de membresia"/>
                     <DatePicker promptText="Fecha de inicio"/>
-
                     <TextField promptText="Duracion en meses"/>
-
                     <ComboBox promptText="Seleccionar socio"/>
-
                     <ComboBox promptText="Tipo de membresia"/>
-
                     <TextField promptText="Cantidad de clases"/>
-
                     <ComboBox promptText="Estado de membresia"/>
 
                     <HBox spacing="10">
@@ -76,11 +71,10 @@
 
                     <TableView VBox.vgrow="ALWAYS">
                         <columns>
-                            <TableColumn text="Codigo" prefWidth="130"/>
-                            <TableColumn text="Socio" prefWidth="180"/>
-                            <TableColumn text="Tipo" prefWidth="120"/>
-                            <TableColumn text="Duracion" prefWidth="100"/>
-                            <TableColumn text="Estado" prefWidth="120"/>
+                            <TableColumn text="Codigo" prefWidth="150"/>
+                            <TableColumn text="Tipo" prefWidth="150"/>
+                            <TableColumn text="Duracion" prefWidth="150"/>
+                            <TableColumn text="Estado" prefWidth="150"/>
                         </columns>
                     </TableView>
 
