@@ -1,0 +1,67 @@
+.root {
+    -fx-font-family: "Arial";
+    -fx-background-color: #f1f5f9;
+}
+
+.tab-pane {
+    -fx-background-color: #f1f5f9;
+}
+
+.tab {
+    -fx-background-color: #dbeafe;
+    -fx-padding: 10px 20px;
+}
+
+.tab:selected {
+    -fx-background-color: #2563eb;
+}
+
+.tab .tab-label {
+    -fx-text-fill: #1e293b;
+    -fx-font-weight: bold;
+}
+
+.tab:selected .tab-label {
+    -fx-text-fill: white;
+}
+
+.label {
+    -fx-text-fill: #1e293b;
+    -fx-font-size: 13px;
+}
+
+.text-field,
+.combo-box,
+.date-picker {
+    -fx-background-color: white;
+    -fx-border-color: #cbd5e1;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+}
+
+.button {
+    -fx-background-color: #2563eb;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 5px;
+    -fx-padding: 8px 16px;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #1d4ed8;
+}
+
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #cbd5e1;
+}
+
+.table-view .column-header {
+    -fx-background-color: #dbeafe;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: #1e3a8a;
+    -fx-font-weight: bold;
+}

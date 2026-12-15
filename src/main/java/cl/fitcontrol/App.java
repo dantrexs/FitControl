@@ -16,6 +16,10 @@ public class App extends Application {
 
         Scene scene = new Scene(loader.load());
 
+        scene.getStylesheets().add(
+                getClass().getResource("/css/estilos.css").toExternalForm()
+        );
+
         stage.setTitle("FitControl - Sistema de Gestion de Gimnasio");
         stage.setScene(scene);
         stage.show();
