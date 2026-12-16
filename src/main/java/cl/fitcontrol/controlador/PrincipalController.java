@@ -9,6 +9,7 @@ import cl.fitcontrol.modelo.MembresiaPremium;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.TextField;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.ComboBox;
@@ -32,8 +33,6 @@ public class PrincipalController {
     @FXML private TextField txtNombre;
     @FXML private TextField txtTelefono;
     @FXML private TextField txtCorreo;
-
-    // BUSCADOR DE SOCIOS
     @FXML private TextField txtBuscarSocio;
 
     // TABLA DE SOCIOS
@@ -51,8 +50,6 @@ public class PrincipalController {
     @FXML private ComboBox<String> cmbTipo;
     @FXML private TextField txtCantidadClases;
     @FXML private ComboBox<String> cmbEstado;
-
-    // BUSCADOR DE MEMBRESIAS
     @FXML private TextField txtBuscarMembresia;
 
     // TABLA DE MEMBRESIAS
@@ -63,10 +60,10 @@ public class PrincipalController {
     @FXML private TableColumn<Membresia, String> colEstado;
     @FXML private TableColumn<Membresia, String> colPrecio;
 
-    // CONEXION CON EL REPOSITORY
+    // REPOSITORY
     private final FitControlRepository repository = new FitControlRepository();
 
-    // LISTAS PARA LAS BUSQUEDAS
+    // LISTAS PARA BUSQUEDA
     private final ObservableList<Socio> listaSocios =
             FXCollections.observableArrayList();
 
@@ -74,10 +71,10 @@ public class PrincipalController {
             FXCollections.observableArrayList();
 
     private final FilteredList<Socio> sociosFiltrados =
-            new FilteredList<>(listaSocios, socio -> true);
+            new FilteredList<>(listaSocios, p -> true);
 
     private final FilteredList<Membresia> membresiasFiltradas =
-            new FilteredList<>(listaMembresias, membresia -> true);
+            new FilteredList<>(listaMembresias, p -> true);
 
     @FXML
     public void initialize() {
@@ -103,7 +100,6 @@ public class PrincipalController {
             }
         });
 
-        // CALCULAR Y MOSTRAR PRECIO
         colPrecio.setCellValueFactory(dato -> {
             Membresia membresia = dato.getValue();
 
@@ -112,7 +108,7 @@ public class PrincipalController {
             );
         });
 
-        // MOSTRAR LAS LISTAS FILTRADAS EN LAS TABLAS
+        // MOSTRAR LISTAS EN LAS TABLAS
         tablaSocios.setItems(sociosFiltrados);
         tablaMembresias.setItems(membresiasFiltradas);
 
@@ -126,22 +122,22 @@ public class PrincipalController {
                 "Finalizada"
         );
 
+        // CARGAR INFORMACION
+        cargarSocios();
+        cargarListaSocios();
+        cargarMembresias();
+
         // BUSQUEDA DINAMICA DE SOCIOS
         txtBuscarSocio.textProperty().addListener((observable, anterior, nuevo) -> {
 
             String busqueda = nuevo.toLowerCase().trim();
 
-            sociosFiltrados.setPredicate(socio -> {
-
-                if (busqueda.isEmpty()) {
-                    return true;
-                }
-
-                return contiene(socio.getRut(), busqueda)
-                        || contiene(socio.getNombre(), busqueda)
-                        || contiene(socio.getTelefono(), busqueda)
-                        || contiene(socio.getCorreo(), busqueda);
-            });
+            sociosFiltrados.setPredicate(socio ->
+                    socio.getRut().toLowerCase().contains(busqueda) ||
+                            socio.getNombre().toLowerCase().contains(busqueda) ||
+                            socio.getTelefono().toLowerCase().contains(busqueda) ||
+                            socio.getCorreo().toLowerCase().contains(busqueda)
+            );
         });
 
         // BUSQUEDA DINAMICA DE MEMBRESIAS
@@ -150,10 +146,6 @@ public class PrincipalController {
             String busqueda = nuevo.toLowerCase().trim();
 
             membresiasFiltradas.setPredicate(membresia -> {
-
-                if (busqueda.isEmpty()) {
-                    return true;
-                }
 
                 String tipo;
 
@@ -165,20 +157,13 @@ public class PrincipalController {
 
                 Socio socio = membresia.getSocio();
 
-                return contiene(membresia.getCodigo(), busqueda)
-                        || contiene(membresia.getEstado(), busqueda)
-                        || contiene(tipo, busqueda)
-                        || (socio != null && (
-                        contiene(socio.getNombre(), busqueda)
-                                || contiene(socio.getRut(), busqueda)
-                ));
+                return membresia.getCodigo().toLowerCase().contains(busqueda) ||
+                        membresia.getEstado().toLowerCase().contains(busqueda) ||
+                        tipo.contains(busqueda) ||
+                        socio.getNombre().toLowerCase().contains(busqueda) ||
+                        socio.getRut().toLowerCase().contains(busqueda);
             });
         });
-
-        // CARGAR INFORMACION
-        cargarSocios();
-        cargarListaSocios();
-        cargarMembresias();
 
         // SELECCIONAR SOCIO
         tablaSocios.getSelectionModel()
@@ -234,12 +219,6 @@ public class PrincipalController {
                         }
                     }
                 });
-    }
-
-    // COMPROBAR SI UN TEXTO CONTIENE LA BUSQUEDA
-    private boolean contiene(String texto, String busqueda) {
-        return texto != null
-                && texto.toLowerCase().contains(busqueda);
     }
 
     // CARGAR SOCIOS EN LA TABLA
@@ -322,7 +301,7 @@ public class PrincipalController {
         }
     }
 
-    // ELIMINAR SOCIO
+    // ELIMINAR SOCIO CON CONFIRMACION
     @FXML
     public void eliminarSocio() {
 
@@ -331,6 +310,11 @@ public class PrincipalController {
 
             if (rut == null || rut.isEmpty()) {
                 mostrarMensaje("Seleccione un socio.");
+                return;
+            }
+
+            if (!confirmarEliminacion(
+                    "¿Esta seguro de que desea eliminar este socio?")) {
                 return;
             }
 
@@ -377,10 +361,10 @@ public class PrincipalController {
 
         try {
 
-            if (cmbSocio.getValue() == null
-                    || cmbTipo.getValue() == null
-                    || fechaInicio.getValue() == null
-                    || cmbEstado.getValue() == null) {
+            if (cmbSocio.getValue() == null ||
+                    cmbTipo.getValue() == null ||
+                    fechaInicio.getValue() == null ||
+                    cmbEstado.getValue() == null) {
 
                 mostrarMensaje("Complete todos los campos de la membresia.");
                 return;
@@ -413,8 +397,8 @@ public class PrincipalController {
             repository.registrarMembresia(membresia);
 
             mostrarMensaje(
-                    "Membresia registrada correctamente.\nPrecio total: $"
-                            + String.format("%.0f", membresia.calcularPrecio())
+                    "Membresia registrada correctamente.\nPrecio total: $" +
+                            String.format("%.0f", membresia.calcularPrecio())
             );
 
             limpiarCamposMembresia();
@@ -473,7 +457,7 @@ public class PrincipalController {
         }
     }
 
-    // ELIMINAR MEMBRESIA
+    // ELIMINAR MEMBRESIA CON CONFIRMACION
     @FXML
     public void eliminarMembresia() {
 
@@ -484,6 +468,11 @@ public class PrincipalController {
 
             if (membresia == null) {
                 mostrarMensaje("Seleccione una membresia de la tabla.");
+                return;
+            }
+
+            if (!confirmarEliminacion(
+                    "¿Esta seguro de que desea eliminar esta membresia?")) {
                 return;
             }
 
@@ -512,6 +501,20 @@ public class PrincipalController {
         cmbEstado.setValue(null);
 
         tablaMembresias.getSelectionModel().clearSelection();
+    }
+
+    // CONFIRMAR ELIMINACION
+    private boolean confirmarEliminacion(String mensaje) {
+
+        Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
+
+        alerta.setTitle("Confirmar eliminacion");
+        alerta.setHeaderText(null);
+        alerta.setContentText(mensaje);
+
+        return alerta.showAndWait()
+                .filter(respuesta -> respuesta == ButtonType.OK)
+                .isPresent();
     }
 
     // MOSTRAR MENSAJES
