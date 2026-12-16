@@ -15,8 +15,6 @@ import javafx.stage.Stage;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.TextField;
-import javafx.scene.control.DatePicker;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
@@ -28,7 +26,6 @@ import javafx.collections.transformation.FilteredList;
 
 import java.sql.SQLException;
 import java.io.IOException;
-import java.util.ArrayList;
 
 public class PrincipalController {
 
@@ -46,26 +43,21 @@ public class PrincipalController {
     @FXML private TableColumn<Socio, String> colTelefono;
     @FXML private TableColumn<Socio, String> colCorreo;
 
-    // CAMPOS DE MEMBRESIAS (se conservan porque existen en el FXML principal)
-    @FXML private TextField txtCodigo;
-    @FXML private DatePicker fechaInicio;
-    @FXML private TextField txtDuracion;
-    @FXML private ComboBox<Socio> cmbSocio;
-    @FXML private ComboBox<String> cmbTipo;
-    @FXML private TextField txtCantidadClases;
-    @FXML private ComboBox<String> cmbEstado;
+    // BUSCADOR DE MEMBRESIAS
     @FXML private TextField txtBuscarMembresia;
 
     // TABLA DE MEMBRESIAS
     @FXML private TableView<Membresia> tablaMembresias;
     @FXML private TableColumn<Membresia, String> colCodigo;
     @FXML private TableColumn<Membresia, String> colTipo;
+    @FXML private TableColumn<Membresia, String> colSocio;
     @FXML private TableColumn<Membresia, Integer> colDuracion;
     @FXML private TableColumn<Membresia, String> colEstado;
     @FXML private TableColumn<Membresia, String> colPrecio;
 
     // REPOSITORY
-    private final FitControlRepository repository = new FitControlRepository();
+    private final FitControlRepository repository =
+            new FitControlRepository();
 
     // LISTAS
     private final ObservableList<Socio> listaSocios =
@@ -83,24 +75,61 @@ public class PrincipalController {
     @FXML
     public void initialize() {
 
-        // TABLA SOCIOS
-        colRut.setCellValueFactory(new PropertyValueFactory<>("rut"));
-        colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
-        colTelefono.setCellValueFactory(new PropertyValueFactory<>("telefono"));
-        colCorreo.setCellValueFactory(new PropertyValueFactory<>("correo"));
+        // CONFIGURAR TABLA DE SOCIOS
+        colRut.setCellValueFactory(
+                new PropertyValueFactory<>("rut")
+        );
 
-        // TABLA MEMBRESIAS
-        colCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
-        colDuracion.setCellValueFactory(new PropertyValueFactory<>("duracionMeses"));
-        colEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
+        colNombre.setCellValueFactory(
+                new PropertyValueFactory<>("nombre")
+        );
 
+        colTelefono.setCellValueFactory(
+                new PropertyValueFactory<>("telefono")
+        );
+
+        colCorreo.setCellValueFactory(
+                new PropertyValueFactory<>("correo")
+        );
+
+        // CONFIGURAR TABLA DE MEMBRESIAS
+        colCodigo.setCellValueFactory(
+                new PropertyValueFactory<>("codigo")
+        );
+
+        colDuracion.setCellValueFactory(
+                new PropertyValueFactory<>("duracionMeses")
+        );
+
+        colEstado.setCellValueFactory(
+                new PropertyValueFactory<>("estado")
+        );
+
+        // MOSTRAR TIPO DE MEMBRESIA
         colTipo.setCellValueFactory(dato -> {
+
             if (dato.getValue() instanceof MembresiaBasica) {
                 return new SimpleStringProperty("Basica");
             }
+
             return new SimpleStringProperty("Premium");
         });
 
+        // MOSTRAR NOMBRE DEL SOCIO
+        colSocio.setCellValueFactory(dato -> {
+
+            Socio socio = dato.getValue().getSocio();
+
+            if (socio != null) {
+                return new SimpleStringProperty(
+                        socio.getNombre()
+                );
+            }
+
+            return new SimpleStringProperty("Sin socio");
+        });
+
+        // MOSTRAR PRECIO TOTAL
         colPrecio.setCellValueFactory(dato ->
                 new SimpleStringProperty(
                         "$" + String.format("%.0f",
@@ -108,46 +137,64 @@ public class PrincipalController {
                 )
         );
 
+        // CONECTAR LISTAS CON TABLAS
         tablaSocios.setItems(sociosFiltrados);
         tablaMembresias.setItems(membresiasFiltradas);
 
+        // CARGAR INFORMACION
         cargarSocios();
         cargarMembresias();
 
-        // BUSQUEDA DE SOCIOS
-        txtBuscarSocio.textProperty().addListener((observable, anterior, nuevo) -> {
-            String busqueda = nuevo.toLowerCase().trim();
+        // BUSQUEDA DINAMICA DE SOCIOS
+        txtBuscarSocio.textProperty().addListener(
+                (observable, anterior, nuevo) -> {
 
-            sociosFiltrados.setPredicate(socio ->
-                    socio.getRut().toLowerCase().contains(busqueda) ||
-                            socio.getNombre().toLowerCase().contains(busqueda) ||
-                            socio.getTelefono().toLowerCase().contains(busqueda) ||
-                            socio.getCorreo().toLowerCase().contains(busqueda)
-            );
-        });
+                    String busqueda = nuevo.toLowerCase().trim();
 
-        // BUSQUEDA DE MEMBRESIAS
-        txtBuscarMembresia.textProperty().addListener((observable, anterior, nuevo) -> {
-            String busqueda = nuevo.toLowerCase().trim();
+                    sociosFiltrados.setPredicate(socio ->
+                            socio.getRut().toLowerCase().contains(busqueda)
+                                    || socio.getNombre().toLowerCase().contains(busqueda)
+                                    || socio.getTelefono().toLowerCase().contains(busqueda)
+                                    || socio.getCorreo().toLowerCase().contains(busqueda)
+                    );
+                }
+        );
 
-            membresiasFiltradas.setPredicate(membresia -> {
+        // BUSQUEDA DINAMICA DE MEMBRESIAS
+        txtBuscarMembresia.textProperty().addListener(
+                (observable, anterior, nuevo) -> {
 
-                String tipo = membresia instanceof MembresiaBasica
-                        ? "basica" : "premium";
+                    String busqueda = nuevo.toLowerCase().trim();
 
-                Socio socio = membresia.getSocio();
+                    membresiasFiltradas.setPredicate(membresia -> {
 
-                return membresia.getCodigo().toLowerCase().contains(busqueda) ||
-                        membresia.getEstado().toLowerCase().contains(busqueda) ||
-                        tipo.contains(busqueda) ||
-                        socio.getNombre().toLowerCase().contains(busqueda) ||
-                        socio.getRut().toLowerCase().contains(busqueda);
-            });
-        });
+                        String tipo = membresia instanceof MembresiaBasica
+                                ? "basica" : "premium";
 
-        // SELECCIONAR SOCIO
-        tablaSocios.getSelectionModel().selectedItemProperty()
+                        Socio socio = membresia.getSocio();
+
+                        String nombreSocio = "";
+                        String rutSocio = "";
+
+                        if (socio != null) {
+                            nombreSocio = socio.getNombre().toLowerCase();
+                            rutSocio = socio.getRut().toLowerCase();
+                        }
+
+                        return membresia.getCodigo().toLowerCase().contains(busqueda)
+                                || membresia.getEstado().toLowerCase().contains(busqueda)
+                                || tipo.contains(busqueda)
+                                || nombreSocio.contains(busqueda)
+                                || rutSocio.contains(busqueda);
+                    });
+                }
+        );
+
+        // SELECCIONAR SOCIO DE LA TABLA
+        tablaSocios.getSelectionModel()
+                .selectedItemProperty()
                 .addListener((observable, anterior, seleccionado) -> {
+
                     if (seleccionado != null) {
                         txtRut.setText(seleccionado.getRut());
                         txtNombre.setText(seleccionado.getNombre());
@@ -159,16 +206,21 @@ public class PrincipalController {
 
     // CARGAR SOCIOS
     private void cargarSocios() {
+
         try {
             listaSocios.setAll(repository.listarSocios());
+
         } catch (SQLException e) {
-            mostrarMensaje("Error al cargar socios: " + e.getMessage());
+            mostrarMensaje(
+                    "Error al cargar socios: " + e.getMessage()
+            );
         }
     }
 
     // REGISTRAR SOCIO
     @FXML
     public void registrarSocio() {
+
         try {
             Socio socio = new Socio(
                     txtRut.getText(),
@@ -180,19 +232,26 @@ public class PrincipalController {
             repository.registrarSocio(socio);
 
             mostrarMensaje("Socio registrado correctamente.");
+
             limpiarCamposSocio();
             cargarSocios();
 
         } catch (IllegalArgumentException e) {
+
             mostrarMensaje(e.getMessage());
+
         } catch (SQLException e) {
-            mostrarMensaje("Error al registrar socio: " + e.getMessage());
+
+            mostrarMensaje(
+                    "Error al registrar socio: " + e.getMessage()
+            );
         }
     }
 
     // MODIFICAR SOCIO
     @FXML
     public void modificarSocio() {
+
         try {
             Socio socio = new Socio(
                     txtRut.getText(),
@@ -204,61 +263,78 @@ public class PrincipalController {
             repository.modificarSocio(socio);
 
             mostrarMensaje("Socio modificado correctamente.");
+
             limpiarCamposSocio();
             cargarSocios();
 
         } catch (IllegalArgumentException e) {
+
             mostrarMensaje(e.getMessage());
+
         } catch (SQLException e) {
-            mostrarMensaje("Error al modificar socio: " + e.getMessage());
+
+            mostrarMensaje(
+                    "Error al modificar socio: " + e.getMessage()
+            );
         }
     }
 
     // ELIMINAR SOCIO
     @FXML
     public void eliminarSocio() {
+
         try {
             String rut = txtRut.getText();
 
-            if (rut == null || rut.isEmpty()) {
+            if (rut == null || rut.trim().isEmpty()) {
                 mostrarMensaje("Seleccione un socio.");
                 return;
             }
 
-            if (!confirmarEliminacion("¿Esta seguro de eliminar este socio?")) {
+            if (!confirmarEliminacion(
+                    "¿Esta seguro de eliminar este socio?"
+            )) {
                 return;
             }
 
             repository.eliminarSocio(rut);
 
             mostrarMensaje("Socio eliminado correctamente.");
+
             limpiarCamposSocio();
             cargarSocios();
 
         } catch (SQLException e) {
-            mostrarMensaje("No se pudo eliminar. El socio puede tener membresias asociadas.");
+
+            mostrarMensaje(
+                    "No se pudo eliminar. El socio puede tener membresias asociadas."
+            );
         }
     }
 
-    // LIMPIAR SOCIOS
+    // LIMPIAR CAMPOS DE SOCIOS
     @FXML
     public void limpiarCamposSocio() {
+
         txtRut.clear();
         txtNombre.clear();
         txtTelefono.clear();
         txtCorreo.clear();
+
         tablaSocios.getSelectionModel().clearSelection();
     }
 
-    // ABRIR VENTANA PARA REGISTRAR
+    // REGISTRAR MEMBRESIA
     @FXML
     public void registrarMembresia() {
+
         abrirVentanaMembresia(null);
     }
 
-    // ABRIR VENTANA PARA MODIFICAR
+    // MODIFICAR MEMBRESIA
     @FXML
     public void modificarMembresia() {
+
         Membresia seleccionada =
                 tablaMembresias.getSelectionModel().getSelectedItem();
 
@@ -272,21 +348,29 @@ public class PrincipalController {
 
     // ABRIR VENTANA SECUNDARIA
     private void abrirVentanaMembresia(Membresia membresia) {
+
         try {
             FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/cl/fitcontrol/vista/membresia.fxml")
+                    getClass().getResource(
+                            "/cl/fitcontrol/vista/membresia.fxml"
+                    )
             );
 
             Parent root = loader.load();
 
-            MembresiaController controlador = loader.getController();
+            MembresiaController controlador =
+                    loader.getController();
 
             if (membresia != null) {
                 controlador.prepararEdicion(membresia);
             }
 
             Stage ventana = new Stage();
-            ventana.setTitle("FitControl - Gestion de Membresias");
+
+            ventana.setTitle(
+                    "FitControl - Gestion de Membresias"
+            );
+
             ventana.setScene(new Scene(root));
 
             ventana.showAndWait();
@@ -294,22 +378,33 @@ public class PrincipalController {
             cargarMembresias();
 
         } catch (IOException e) {
-            mostrarMensaje("Error al abrir la ventana: " + e.getMessage());
+
+            mostrarMensaje(
+                    "Error al abrir la ventana: " + e.getMessage()
+            );
         }
     }
 
     // CARGAR MEMBRESIAS
     private void cargarMembresias() {
+
         try {
-            listaMembresias.setAll(repository.listarMembresias());
+            listaMembresias.setAll(
+                    repository.listarMembresias()
+            );
+
         } catch (SQLException e) {
-            mostrarMensaje("Error al cargar membresias: " + e.getMessage());
+
+            mostrarMensaje(
+                    "Error al cargar membresias: " + e.getMessage()
+            );
         }
     }
 
     // ELIMINAR MEMBRESIA
     @FXML
     public void eliminarMembresia() {
+
         try {
             Membresia membresia =
                     tablaMembresias.getSelectionModel().getSelectedItem();
@@ -319,36 +414,35 @@ public class PrincipalController {
                 return;
             }
 
-            if (!confirmarEliminacion("¿Esta seguro de eliminar esta membresia?")) {
+            if (!confirmarEliminacion(
+                    "¿Esta seguro de eliminar esta membresia?"
+            )) {
                 return;
             }
 
-            repository.eliminarMembresia(membresia.getCodigo());
+            repository.eliminarMembresia(
+                    membresia.getCodigo()
+            );
 
             mostrarMensaje("Membresia eliminada correctamente.");
+
             cargarMembresias();
 
         } catch (SQLException e) {
-            mostrarMensaje("Error al eliminar membresia: " + e.getMessage());
-        }
-    }
 
-    // LIMPIAR MEMBRESIAS
-    @FXML
-    public void limpiarCamposMembresia() {
-        txtCodigo.clear();
-        fechaInicio.setValue(null);
-        txtDuracion.clear();
-        cmbSocio.setValue(null);
-        cmbTipo.setValue(null);
-        txtCantidadClases.clear();
-        cmbEstado.setValue(null);
-        tablaMembresias.getSelectionModel().clearSelection();
+            mostrarMensaje(
+                    "Error al eliminar membresia: " + e.getMessage()
+            );
+        }
     }
 
     // CONFIRMAR ELIMINACION
     private boolean confirmarEliminacion(String mensaje) {
-        Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
+
+        Alert alerta = new Alert(
+                Alert.AlertType.CONFIRMATION
+        );
+
         alerta.setTitle("Confirmar eliminacion");
         alerta.setHeaderText(null);
         alerta.setContentText(mensaje);
@@ -360,7 +454,11 @@ public class PrincipalController {
 
     // MOSTRAR MENSAJES
     private void mostrarMensaje(String mensaje) {
-        Alert alerta = new Alert(Alert.AlertType.INFORMATION);
+
+        Alert alerta = new Alert(
+                Alert.AlertType.INFORMATION
+        );
+
         alerta.setTitle("FitControl");
         alerta.setHeaderText(null);
         alerta.setContentText(mensaje);

@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
-<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
@@ -83,7 +81,6 @@
                                 <Label text="Lista de Socios"
                                        style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
 
-                                <!-- BUSCADOR DE SOCIOS -->
                                 <TextField fx:id="txtBuscarSocio"
                                            promptText="Buscar por RUT, nombre, telefono o correo..."/>
 
@@ -121,85 +118,37 @@
                                        style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
 
                                 <HBox spacing="10.0">
-                                    <VBox spacing="5.0" HBox.hgrow="ALWAYS">
-                                        <Label text="Codigo de Membresia"/>
-                                        <TextField fx:id="txtCodigo"
-                                                   promptText="Ejemplo: BAS-001"/>
-                                    </VBox>
-
-                                    <VBox spacing="5.0" HBox.hgrow="ALWAYS">
-                                        <Label text="Fecha de Inicio"/>
-                                        <DatePicker fx:id="fechaInicio"
-                                                    promptText="Seleccione fecha"
-                                                    maxWidth="Infinity"/>
-                                    </VBox>
-
-                                    <VBox spacing="5.0" HBox.hgrow="ALWAYS">
-                                        <Label text="Duracion (meses)"/>
-                                        <TextField fx:id="txtDuracion"
-                                                   promptText="1 a 24"/>
-                                    </VBox>
-                                </HBox>
-
-                                <HBox spacing="10.0">
-                                    <VBox spacing="5.0" HBox.hgrow="ALWAYS">
-                                        <Label text="Socio"/>
-                                        <ComboBox fx:id="cmbSocio"
-                                                  promptText="Seleccione socio"
-                                                  maxWidth="Infinity"/>
-                                    </VBox>
-
-                                    <VBox spacing="5.0" HBox.hgrow="ALWAYS">
-                                        <Label text="Tipo de Membresia"/>
-                                        <ComboBox fx:id="cmbTipo"
-                                                  promptText="Seleccione tipo"
-                                                  maxWidth="Infinity"/>
-                                    </VBox>
-                                </HBox>
-
-                                <HBox spacing="10.0">
-                                    <VBox spacing="5.0" HBox.hgrow="ALWAYS">
-                                        <Label text="Cantidad de Clases"/>
-                                        <TextField fx:id="txtCantidadClases"
-                                                   promptText="Ingrese cantidad"/>
-                                    </VBox>
-
-                                    <VBox spacing="5.0" HBox.hgrow="ALWAYS">
-                                        <Label text="Estado"/>
-                                        <ComboBox fx:id="cmbEstado"
-                                                  promptText="Seleccione estado"
-                                                  maxWidth="Infinity"/>
-                                    </VBox>
-                                </HBox>
-
-                                <HBox spacing="10.0">
-                                    <Button text="Registrar"
+                                    <Button text="Registrar Membresia"
                                             onAction="#registrarMembresia"/>
-                                    <Button text="Modificar"
+
+                                    <Button text="Modificar Membresia"
                                             onAction="#modificarMembresia"/>
-                                    <Button text="Eliminar"
+
+                                    <Button text="Eliminar Membresia"
                                             onAction="#eliminarMembresia"/>
-                                    <Button text="Limpiar"
-                                            onAction="#limpiarCamposMembresia"/>
                                 </HBox>
 
                                 <Label text="Lista de Membresias"
                                        style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
 
-                                <!-- BUSCADOR DE MEMBRESIAS -->
                                 <TextField fx:id="txtBuscarMembresia"
                                            promptText="Buscar por codigo, tipo, estado o socio..."/>
 
                                 <TableView fx:id="tablaMembresias"
                                            VBox.vgrow="ALWAYS">
                                     <columns>
+
                                         <TableColumn fx:id="colCodigo"
                                                      text="Codigo"
-                                                     prefWidth="150.0"/>
+                                                     prefWidth="130.0"/>
 
                                         <TableColumn fx:id="colTipo"
                                                      text="Tipo"
-                                                     prefWidth="130.0"/>
+                                                     prefWidth="110.0"/>
+
+                                        <TableColumn fx:id="colSocio"
+                                                     text="Socio"
+                                                     prefWidth="190.0"/>
 
                                         <TableColumn fx:id="colDuracion"
                                                      text="Duracion"
@@ -207,11 +156,12 @@
 
                                         <TableColumn fx:id="colEstado"
                                                      text="Estado"
-                                                     prefWidth="130.0"/>
+                                                     prefWidth="120.0"/>
 
                                         <TableColumn fx:id="colPrecio"
                                                      text="Precio Total"
                                                      prefWidth="150.0"/>
+
                                     </columns>
                                 </TableView>
 
