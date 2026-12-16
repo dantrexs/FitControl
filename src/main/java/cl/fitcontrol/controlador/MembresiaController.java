@@ -52,25 +52,21 @@ public class MembresiaController {
 
         cmbTipo.setOnAction(event -> actualizarCampoClases());
 
+        // Toda membresia nueva comienza como Pendiente.
         cmbEstado.setValue("Pendiente");
+        cmbEstado.setDisable(true);
     }
 
-    // CARGAR SOCIOS
     private void cargarSocios() {
 
         try {
-            cmbSocio.getItems().setAll(
-                    repository.listarSocios()
-            );
+            cmbSocio.getItems().setAll(repository.listarSocios());
 
         } catch (SQLException e) {
-            mostrarMensaje(
-                    "Error al cargar socios: " + e.getMessage()
-            );
+            mostrarMensaje("Error al cargar socios: " + e.getMessage());
         }
     }
 
-    // ACTUALIZAR ETIQUETA DE CLASES
     private void actualizarCampoClases() {
 
         if (cmbTipo.getValue() == null) {
@@ -78,17 +74,12 @@ public class MembresiaController {
         }
 
         if (cmbTipo.getValue().equals("Basica")) {
-            lblCantidadClases.setText(
-                    "Clases grupales (0 a 12)"
-            );
+            lblCantidadClases.setText("Clases grupales (0 a 12)");
         } else {
-            lblCantidadClases.setText(
-                    "Clases personalizadas (0 a 20)"
-            );
+            lblCantidadClases.setText("Clases personalizadas (0 a 20)");
         }
     }
 
-    // PREPARAR EDICION
     public void prepararEdicion(Membresia membresia) {
 
         membresiaEditar = membresia;
@@ -109,10 +100,12 @@ public class MembresiaController {
 
         cmbEstado.setValue(membresia.getEstado());
 
+        // Al modificar se puede cambiar el estado.
+        cmbEstado.setDisable(false);
+
         if (membresia instanceof MembresiaBasica) {
 
-            MembresiaBasica basica =
-                    (MembresiaBasica) membresia;
+            MembresiaBasica basica = (MembresiaBasica) membresia;
 
             cmbTipo.setValue("Basica");
 
@@ -120,10 +113,9 @@ public class MembresiaController {
                     String.valueOf(basica.getClasesGrupales())
             );
 
-        } else {
+        } else if (membresia instanceof MembresiaPremium) {
 
-            MembresiaPremium premium =
-                    (MembresiaPremium) membresia;
+            MembresiaPremium premium = (MembresiaPremium) membresia;
 
             cmbTipo.setValue("Premium");
 
@@ -137,7 +129,6 @@ public class MembresiaController {
         actualizarCampoClases();
     }
 
-    // VALIDAR FORMATO DEL CODIGO
     private boolean validarFormatoCodigo(String codigo) {
 
         if (codigo.length() != 7) {
@@ -156,9 +147,7 @@ public class MembresiaController {
         return true;
     }
 
-    // VALIDAR QUE EL CODIGO NO ESTE REPETIDO
-    private boolean codigoExiste(String codigo)
-            throws SQLException {
+    private boolean codigoExiste(String codigo) throws SQLException {
 
         ArrayList<Membresia> membresias =
                 repository.listarMembresias();
@@ -169,8 +158,7 @@ public class MembresiaController {
 
                 if (modoEdicion &&
                         membresia.getCodigo().equalsIgnoreCase(
-                                membresiaEditar.getCodigo()
-                        )) {
+                                membresiaEditar.getCodigo())) {
                     continue;
                 }
 
@@ -181,13 +169,11 @@ public class MembresiaController {
         return false;
     }
 
-    // GUARDAR MEMBRESIA
     @FXML
     public void guardar() {
 
         try {
 
-            // VALIDAR CAMPOS VACIOS
             if (txtCodigo.getText().trim().isEmpty()
                     || fechaInicio.getValue() == null
                     || txtDuracion.getText().trim().isEmpty()
@@ -200,10 +186,9 @@ public class MembresiaController {
                 return;
             }
 
-            String codigo = txtCodigo.getText()
-                    .trim().toUpperCase();
+            String codigo =
+                    txtCodigo.getText().trim().toUpperCase();
 
-            // VALIDAR PREFIJO DEL CODIGO
             if (cmbTipo.getValue().equals("Basica")
                     && !codigo.startsWith("BAS-")) {
 
@@ -222,7 +207,6 @@ public class MembresiaController {
                 return;
             }
 
-            // VALIDAR FORMATO
             if (!validarFormatoCodigo(codigo)) {
 
                 mostrarMensaje(
@@ -231,7 +215,6 @@ public class MembresiaController {
                 return;
             }
 
-            // VALIDAR CODIGO REPETIDO
             if (codigoExiste(codigo)) {
 
                 mostrarMensaje(
@@ -240,16 +223,12 @@ public class MembresiaController {
                 return;
             }
 
-            // VALIDAR NUMEROS
-            int duracion = Integer.parseInt(
-                    txtDuracion.getText().trim()
-            );
+            int duracion =
+                    Integer.parseInt(txtDuracion.getText().trim());
 
-            int cantidad = Integer.parseInt(
-                    txtCantidadClases.getText().trim()
-            );
+            int cantidad =
+                    Integer.parseInt(txtCantidadClases.getText().trim());
 
-            // VALIDAR DURACION
             if (duracion < 1 || duracion > 24) {
 
                 mostrarMensaje(
@@ -258,7 +237,6 @@ public class MembresiaController {
                 return;
             }
 
-            // VALIDAR CANTIDAD DE CLASES
             if (cmbTipo.getValue().equals("Basica")) {
 
                 if (cantidad < 0 || cantidad > 12) {
@@ -282,7 +260,6 @@ public class MembresiaController {
 
             if (modoEdicion) {
 
-                // MODIFICAR MEMBRESIA BASICA
                 if (membresiaEditar instanceof MembresiaBasica) {
 
                     ((MembresiaBasica) membresiaEditar)
@@ -290,7 +267,6 @@ public class MembresiaController {
 
                 } else {
 
-                    // MODIFICAR MEMBRESIA PREMIUM
                     ((MembresiaPremium) membresiaEditar)
                             .setClasesPersonalizadas(cantidad);
                 }
@@ -306,7 +282,6 @@ public class MembresiaController {
 
             } else {
 
-                // REGISTRAR NUEVA MEMBRESIA
                 Socio socio = cmbSocio.getValue();
                 LocalDate fecha = fechaInicio.getValue();
 
@@ -333,7 +308,8 @@ public class MembresiaController {
                     );
                 }
 
-                nueva.setEstado(cmbEstado.getValue());
+                // El estado inicial siempre es Pendiente.
+                nueva.setEstado("Pendiente");
 
                 repository.registrarMembresia(nueva);
 
@@ -362,32 +338,27 @@ public class MembresiaController {
         }
     }
 
-    // CANCELAR
     @FXML
     public void cancelar() {
         cerrarVentana();
     }
 
-    // CERRAR VENTANA
     private void cerrarVentana() {
 
-        Stage ventana = (Stage) txtCodigo
-                .getScene()
-                .getWindow();
+        Stage ventana =
+                (Stage) txtCodigo.getScene().getWindow();
 
         ventana.close();
     }
 
-    // MOSTRAR MENSAJES
     private void mostrarMensaje(String mensaje) {
 
-        Alert alerta = new Alert(
-                Alert.AlertType.INFORMATION
-        );
+        Alert alerta = new Alert(Alert.AlertType.INFORMATION);
 
         alerta.setTitle("FitControl");
         alerta.setHeaderText(null);
         alerta.setContentText(mensaje);
+
         alerta.showAndWait();
     }
 }
