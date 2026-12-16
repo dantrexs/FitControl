@@ -1,8 +1,7 @@
 
 package cl.fitcontrol.controlador;
 
-import cl.fitcontrol.dao.SocioDAO;
-import cl.fitcontrol.dao.MembresiaDAO;
+import cl.fitcontrol.repository.FitControlRepository;
 
 import cl.fitcontrol.modelo.Socio;
 import cl.fitcontrol.modelo.Membresia;
@@ -55,9 +54,8 @@ public class PrincipalController {
     @FXML private TableColumn<Membresia, String> colEstado;
     @FXML private TableColumn<Membresia, String> colPrecio;
 
-    // CONEXION CON LOS DAO
-    private SocioDAO socioDAO = new SocioDAO();
-    private MembresiaDAO membresiaDAO = new MembresiaDAO();
+    // CONEXION CON EL REPOSITORY
+    private final FitControlRepository repository = new FitControlRepository();
 
     @FXML
     public void initialize() {
@@ -167,7 +165,7 @@ public class PrincipalController {
     private void cargarSocios() {
 
         try {
-            ArrayList<Socio> socios = socioDAO.listar();
+            ArrayList<Socio> socios = repository.listarSocios();
             tablaSocios.getItems().setAll(socios);
 
         } catch (SQLException e) {
@@ -179,7 +177,7 @@ public class PrincipalController {
     private void cargarListaSocios() {
 
         try {
-            ArrayList<Socio> socios = socioDAO.listar();
+            ArrayList<Socio> socios = repository.listarSocios();
             cmbSocio.getItems().setAll(socios);
 
         } catch (SQLException e) {
@@ -199,7 +197,7 @@ public class PrincipalController {
                     txtCorreo.getText()
             );
 
-            socioDAO.registrar(socio);
+            repository.registrarSocio(socio);
 
             mostrarMensaje("Socio registrado correctamente.");
 
@@ -227,7 +225,7 @@ public class PrincipalController {
                     txtCorreo.getText()
             );
 
-            socioDAO.modificar(socio);
+            repository.modificarSocio(socio);
 
             mostrarMensaje("Socio modificado correctamente.");
 
@@ -255,7 +253,7 @@ public class PrincipalController {
                 return;
             }
 
-            socioDAO.eliminar(rut);
+            repository.eliminarSocio(rut);
 
             mostrarMensaje("Socio eliminado correctamente.");
 
@@ -284,7 +282,7 @@ public class PrincipalController {
     private void cargarMembresias() {
 
         try {
-            ArrayList<Membresia> membresias = membresiaDAO.listar();
+            ArrayList<Membresia> membresias = repository.listarMembresias();
             tablaMembresias.getItems().setAll(membresias);
 
         } catch (SQLException e) {
@@ -331,7 +329,7 @@ public class PrincipalController {
 
             membresia.setEstado(cmbEstado.getValue());
 
-            membresiaDAO.registrar(membresia);
+            repository.registrarMembresia(membresia);
 
             mostrarMensaje(
                     "Membresia registrada correctamente.\nPrecio total: $" +
@@ -376,7 +374,7 @@ public class PrincipalController {
             membresia.setDuracionMeses(duracion);
             membresia.setEstado(cmbEstado.getValue());
 
-            membresiaDAO.modificar(membresia);
+            repository.modificarMembresia(membresia);
 
             mostrarMensaje("Membresia modificada correctamente.");
 
@@ -408,7 +406,7 @@ public class PrincipalController {
                 return;
             }
 
-            membresiaDAO.eliminar(membresia.getCodigo());
+            repository.eliminarMembresia(membresia.getCodigo());
 
             mostrarMensaje("Membresia eliminada correctamente.");
 
