@@ -2,7 +2,6 @@
 package cl.fitcontrol.controlador;
 
 import cl.fitcontrol.repository.FitControlRepository;
-
 import cl.fitcontrol.modelo.Socio;
 import cl.fitcontrol.modelo.Membresia;
 import cl.fitcontrol.modelo.MembresiaBasica;
@@ -18,6 +17,10 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.beans.property.SimpleStringProperty;
 
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
+
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -29,6 +32,9 @@ public class PrincipalController {
     @FXML private TextField txtNombre;
     @FXML private TextField txtTelefono;
     @FXML private TextField txtCorreo;
+
+    // BUSCADOR DE SOCIOS
+    @FXML private TextField txtBuscarSocio;
 
     // TABLA DE SOCIOS
     @FXML private TableView<Socio> tablaSocios;
@@ -46,6 +52,9 @@ public class PrincipalController {
     @FXML private TextField txtCantidadClases;
     @FXML private ComboBox<String> cmbEstado;
 
+    // BUSCADOR DE MEMBRESIAS
+    @FXML private TextField txtBuscarMembresia;
+
     // TABLA DE MEMBRESIAS
     @FXML private TableView<Membresia> tablaMembresias;
     @FXML private TableColumn<Membresia, String> colCodigo;
@@ -56,6 +65,19 @@ public class PrincipalController {
 
     // CONEXION CON EL REPOSITORY
     private final FitControlRepository repository = new FitControlRepository();
+
+    // LISTAS PARA LAS BUSQUEDAS
+    private final ObservableList<Socio> listaSocios =
+            FXCollections.observableArrayList();
+
+    private final ObservableList<Membresia> listaMembresias =
+            FXCollections.observableArrayList();
+
+    private final FilteredList<Socio> sociosFiltrados =
+            new FilteredList<>(listaSocios, socio -> true);
+
+    private final FilteredList<Membresia> membresiasFiltradas =
+            new FilteredList<>(listaMembresias, membresia -> true);
 
     @FXML
     public void initialize() {
@@ -90,6 +112,10 @@ public class PrincipalController {
             );
         });
 
+        // MOSTRAR LAS LISTAS FILTRADAS EN LAS TABLAS
+        tablaSocios.setItems(sociosFiltrados);
+        tablaMembresias.setItems(membresiasFiltradas);
+
         // OPCIONES DE MEMBRESIAS
         cmbTipo.getItems().addAll("Basica", "Premium");
 
@@ -99,6 +125,55 @@ public class PrincipalController {
                 "Suspendida",
                 "Finalizada"
         );
+
+        // BUSQUEDA DINAMICA DE SOCIOS
+        txtBuscarSocio.textProperty().addListener((observable, anterior, nuevo) -> {
+
+            String busqueda = nuevo.toLowerCase().trim();
+
+            sociosFiltrados.setPredicate(socio -> {
+
+                if (busqueda.isEmpty()) {
+                    return true;
+                }
+
+                return contiene(socio.getRut(), busqueda)
+                        || contiene(socio.getNombre(), busqueda)
+                        || contiene(socio.getTelefono(), busqueda)
+                        || contiene(socio.getCorreo(), busqueda);
+            });
+        });
+
+        // BUSQUEDA DINAMICA DE MEMBRESIAS
+        txtBuscarMembresia.textProperty().addListener((observable, anterior, nuevo) -> {
+
+            String busqueda = nuevo.toLowerCase().trim();
+
+            membresiasFiltradas.setPredicate(membresia -> {
+
+                if (busqueda.isEmpty()) {
+                    return true;
+                }
+
+                String tipo;
+
+                if (membresia instanceof MembresiaBasica) {
+                    tipo = "basica";
+                } else {
+                    tipo = "premium";
+                }
+
+                Socio socio = membresia.getSocio();
+
+                return contiene(membresia.getCodigo(), busqueda)
+                        || contiene(membresia.getEstado(), busqueda)
+                        || contiene(tipo, busqueda)
+                        || (socio != null && (
+                        contiene(socio.getNombre(), busqueda)
+                                || contiene(socio.getRut(), busqueda)
+                ));
+            });
+        });
 
         // CARGAR INFORMACION
         cargarSocios();
@@ -161,12 +236,18 @@ public class PrincipalController {
                 });
     }
 
+    // COMPROBAR SI UN TEXTO CONTIENE LA BUSQUEDA
+    private boolean contiene(String texto, String busqueda) {
+        return texto != null
+                && texto.toLowerCase().contains(busqueda);
+    }
+
     // CARGAR SOCIOS EN LA TABLA
     private void cargarSocios() {
 
         try {
             ArrayList<Socio> socios = repository.listarSocios();
-            tablaSocios.getItems().setAll(socios);
+            listaSocios.setAll(socios);
 
         } catch (SQLException e) {
             mostrarMensaje("Error al cargar socios: " + e.getMessage());
@@ -283,7 +364,7 @@ public class PrincipalController {
 
         try {
             ArrayList<Membresia> membresias = repository.listarMembresias();
-            tablaMembresias.getItems().setAll(membresias);
+            listaMembresias.setAll(membresias);
 
         } catch (SQLException e) {
             mostrarMensaje("Error al cargar membresias: " + e.getMessage());
@@ -296,10 +377,10 @@ public class PrincipalController {
 
         try {
 
-            if (cmbSocio.getValue() == null ||
-                    cmbTipo.getValue() == null ||
-                    fechaInicio.getValue() == null ||
-                    cmbEstado.getValue() == null) {
+            if (cmbSocio.getValue() == null
+                    || cmbTipo.getValue() == null
+                    || fechaInicio.getValue() == null
+                    || cmbEstado.getValue() == null) {
 
                 mostrarMensaje("Complete todos los campos de la membresia.");
                 return;
@@ -332,8 +413,8 @@ public class PrincipalController {
             repository.registrarMembresia(membresia);
 
             mostrarMensaje(
-                    "Membresia registrada correctamente.\nPrecio total: $" +
-                            String.format("%.0f", membresia.calcularPrecio())
+                    "Membresia registrada correctamente.\nPrecio total: $"
+                            + String.format("%.0f", membresia.calcularPrecio())
             );
 
             limpiarCamposMembresia();

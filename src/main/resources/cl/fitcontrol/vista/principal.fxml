@@ -32,6 +32,8 @@
             <TabPane VBox.vgrow="ALWAYS">
 
                 <tabs>
+
+                    <!-- PESTAÑA DE SOCIOS -->
                     <Tab text="Socios" closable="false">
                         <content>
                             <VBox spacing="12.0" style="-fx-padding: 15px;">
@@ -42,43 +44,67 @@
                                 <HBox spacing="10.0">
                                     <VBox spacing="5.0" HBox.hgrow="ALWAYS">
                                         <Label text="RUT"/>
-                                        <TextField fx:id="txtRut" promptText="Ingrese RUT"/>
+                                        <TextField fx:id="txtRut"
+                                                   promptText="Ingrese RUT"/>
                                     </VBox>
 
                                     <VBox spacing="5.0" HBox.hgrow="ALWAYS">
                                         <Label text="Nombre"/>
-                                        <TextField fx:id="txtNombre" promptText="Ingrese nombre"/>
+                                        <TextField fx:id="txtNombre"
+                                                   promptText="Ingrese nombre"/>
                                     </VBox>
                                 </HBox>
 
                                 <HBox spacing="10.0">
                                     <VBox spacing="5.0" HBox.hgrow="ALWAYS">
                                         <Label text="Telefono"/>
-                                        <TextField fx:id="txtTelefono" promptText="Ingrese telefono"/>
+                                        <TextField fx:id="txtTelefono"
+                                                   promptText="Ingrese telefono"/>
                                     </VBox>
 
                                     <VBox spacing="5.0" HBox.hgrow="ALWAYS">
                                         <Label text="Correo"/>
-                                        <TextField fx:id="txtCorreo" promptText="Ingrese correo"/>
+                                        <TextField fx:id="txtCorreo"
+                                                   promptText="Ingrese correo"/>
                                     </VBox>
                                 </HBox>
 
                                 <HBox spacing="10.0">
-                                    <Button text="Registrar" onAction="#registrarSocio"/>
-                                    <Button text="Modificar" onAction="#modificarSocio"/>
-                                    <Button text="Eliminar" onAction="#eliminarSocio"/>
-                                    <Button text="Limpiar" onAction="#limpiarCamposSocio"/>
+                                    <Button text="Registrar"
+                                            onAction="#registrarSocio"/>
+                                    <Button text="Modificar"
+                                            onAction="#modificarSocio"/>
+                                    <Button text="Eliminar"
+                                            onAction="#eliminarSocio"/>
+                                    <Button text="Limpiar"
+                                            onAction="#limpiarCamposSocio"/>
                                 </HBox>
 
                                 <Label text="Lista de Socios"
                                        style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
 
-                                <TableView fx:id="tablaSocios" VBox.vgrow="ALWAYS">
+                                <!-- BUSCADOR DE SOCIOS -->
+                                <TextField fx:id="txtBuscarSocio"
+                                           promptText="Buscar por RUT, nombre, telefono o correo..."/>
+
+                                <TableView fx:id="tablaSocios"
+                                           VBox.vgrow="ALWAYS">
                                     <columns>
-                                        <TableColumn fx:id="colRut" text="RUT" prefWidth="150.0"/>
-                                        <TableColumn fx:id="colNombre" text="Nombre" prefWidth="220.0"/>
-                                        <TableColumn fx:id="colTelefono" text="Telefono" prefWidth="130.0"/>
-                                        <TableColumn fx:id="colCorreo" text="Correo" prefWidth="300.0"/>
+                                        <TableColumn fx:id="colRut"
+                                                     text="RUT"
+                                                     prefWidth="150.0"/>
+
+                                        <TableColumn fx:id="colNombre"
+                                                     text="Nombre"
+                                                     prefWidth="220.0"/>
+
+                                        <TableColumn fx:id="colTelefono"
+                                                     text="Telefono"
+                                                     prefWidth="130.0"/>
+
+                                        <TableColumn fx:id="colCorreo"
+                                                     text="Correo"
+                                                     prefWidth="300.0"/>
                                     </columns>
                                 </TableView>
 
@@ -86,6 +112,7 @@
                         </content>
                     </Tab>
 
+                    <!-- PESTAÑA DE MEMBRESIAS -->
                     <Tab text="Membresias" closable="false">
                         <content>
                             <VBox spacing="12.0" style="-fx-padding: 15px;">
@@ -96,7 +123,8 @@
                                 <HBox spacing="10.0">
                                     <VBox spacing="5.0" HBox.hgrow="ALWAYS">
                                         <Label text="Codigo de Membresia"/>
-                                        <TextField fx:id="txtCodigo" promptText="Ejemplo: BAS-001"/>
+                                        <TextField fx:id="txtCodigo"
+                                                   promptText="Ejemplo: BAS-001"/>
                                     </VBox>
 
                                     <VBox spacing="5.0" HBox.hgrow="ALWAYS">
@@ -108,7 +136,8 @@
 
                                     <VBox spacing="5.0" HBox.hgrow="ALWAYS">
                                         <Label text="Duracion (meses)"/>
-                                        <TextField fx:id="txtDuracion" promptText="1 a 24"/>
+                                        <TextField fx:id="txtDuracion"
+                                                   promptText="1 a 24"/>
                                     </VBox>
                                 </HBox>
 
@@ -144,28 +173,52 @@
                                 </HBox>
 
                                 <HBox spacing="10.0">
-                                    <Button text="Registrar" onAction="#registrarMembresia"/>
-                                    <Button text="Modificar" onAction="#modificarMembresia"/>
-                                    <Button text="Eliminar" onAction="#eliminarMembresia"/>
-                                    <Button text="Limpiar" onAction="#limpiarCamposMembresia"/>
+                                    <Button text="Registrar"
+                                            onAction="#registrarMembresia"/>
+                                    <Button text="Modificar"
+                                            onAction="#modificarMembresia"/>
+                                    <Button text="Eliminar"
+                                            onAction="#eliminarMembresia"/>
+                                    <Button text="Limpiar"
+                                            onAction="#limpiarCamposMembresia"/>
                                 </HBox>
 
                                 <Label text="Lista de Membresias"
                                        style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
 
-                                <TableView fx:id="tablaMembresias" VBox.vgrow="ALWAYS">
+                                <!-- BUSCADOR DE MEMBRESIAS -->
+                                <TextField fx:id="txtBuscarMembresia"
+                                           promptText="Buscar por codigo, tipo, estado o socio..."/>
+
+                                <TableView fx:id="tablaMembresias"
+                                           VBox.vgrow="ALWAYS">
                                     <columns>
-                                        <TableColumn fx:id="colCodigo" text="Codigo" prefWidth="150.0"/>
-                                        <TableColumn fx:id="colTipo" text="Tipo" prefWidth="130.0"/>
-                                        <TableColumn fx:id="colDuracion" text="Duracion" prefWidth="100.0"/>
-                                        <TableColumn fx:id="colEstado" text="Estado" prefWidth="130.0"/>
-                                        <TableColumn fx:id="colPrecio" text="Precio Total" prefWidth="150.0"/>
+                                        <TableColumn fx:id="colCodigo"
+                                                     text="Codigo"
+                                                     prefWidth="150.0"/>
+
+                                        <TableColumn fx:id="colTipo"
+                                                     text="Tipo"
+                                                     prefWidth="130.0"/>
+
+                                        <TableColumn fx:id="colDuracion"
+                                                     text="Duracion"
+                                                     prefWidth="100.0"/>
+
+                                        <TableColumn fx:id="colEstado"
+                                                     text="Estado"
+                                                     prefWidth="130.0"/>
+
+                                        <TableColumn fx:id="colPrecio"
+                                                     text="Precio Total"
+                                                     prefWidth="150.0"/>
                                     </columns>
                                 </TableView>
 
                             </VBox>
                         </content>
                     </Tab>
+
                 </tabs>
             </TabPane>
         </VBox>
