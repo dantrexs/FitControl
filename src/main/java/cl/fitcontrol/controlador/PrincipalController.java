@@ -371,7 +371,14 @@ public class PrincipalController {
                     "FitControl - Gestion de Membresias"
             );
 
-            ventana.setScene(new Scene(root));
+            // APLICAR ESTILOS CSS A LA VENTANA SECUNDARIA
+            Scene escena = new Scene(root);
+
+            escena.getStylesheets().add(
+                    getClass().getResource("/css/estilos.css").toExternalForm()
+            );
+
+            ventana.setScene(escena);
 
             ventana.showAndWait();
 

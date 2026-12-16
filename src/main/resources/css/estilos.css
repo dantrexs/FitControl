@@ -1,3 +1,4 @@
+
 .root {
     -fx-font-family: "Arial";
     -fx-background-color: #f1f5f9;
@@ -37,6 +38,27 @@
     -fx-border-color: #cbd5e1;
     -fx-border-radius: 5px;
     -fx-background-radius: 5px;
+    -fx-padding: 7px;
+}
+
+.check-box {
+    -fx-text-fill: #1e293b;
+    -fx-font-size: 13px;
+}
+
+.check-box .box {
+    -fx-background-color: white;
+    -fx-border-color: #94a3b8;
+    -fx-border-radius: 4px;
+}
+
+.check-box:selected .mark {
+    -fx-background-color: white;
+}
+
+.check-box:selected .box {
+    -fx-background-color: #2563eb;
+    -fx-border-color: #2563eb;
 }
 
 .button {
