@@ -14,6 +14,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.CheckBox;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -29,6 +30,9 @@ public class MembresiaController {
     @FXML private TextField txtCantidadClases;
     @FXML private ComboBox<String> cmbEstado;
     @FXML private Label lblCantidadClases;
+
+    @FXML private CheckBox chkAccesoMaquinas;
+    @FXML private CheckBox chkAsesoriaNutricional;
 
     private final FitControlRepository repository =
             new FitControlRepository();
@@ -52,9 +56,14 @@ public class MembresiaController {
 
         cmbTipo.setOnAction(event -> actualizarCampoClases());
 
-        // Toda membresia nueva comienza como Pendiente.
         cmbEstado.setValue("Pendiente");
         cmbEstado.setDisable(true);
+
+        chkAccesoMaquinas.setVisible(false);
+        chkAccesoMaquinas.setManaged(false);
+
+        chkAsesoriaNutricional.setVisible(false);
+        chkAsesoriaNutricional.setManaged(false);
     }
 
     private void cargarSocios() {
@@ -74,9 +83,26 @@ public class MembresiaController {
         }
 
         if (cmbTipo.getValue().equals("Basica")) {
+
             lblCantidadClases.setText("Clases grupales (0 a 12)");
+
+            chkAccesoMaquinas.setVisible(true);
+            chkAccesoMaquinas.setManaged(true);
+
+            chkAsesoriaNutricional.setVisible(false);
+            chkAsesoriaNutricional.setManaged(false);
+            chkAsesoriaNutricional.setSelected(false);
+
         } else {
+
             lblCantidadClases.setText("Clases personalizadas (0 a 20)");
+
+            chkAccesoMaquinas.setVisible(false);
+            chkAccesoMaquinas.setManaged(false);
+            chkAccesoMaquinas.setSelected(false);
+
+            chkAsesoriaNutricional.setVisible(true);
+            chkAsesoriaNutricional.setManaged(true);
         }
     }
 
@@ -99,8 +125,6 @@ public class MembresiaController {
         cmbSocio.setDisable(true);
 
         cmbEstado.setValue(membresia.getEstado());
-
-        // Al modificar se puede cambiar el estado.
         cmbEstado.setDisable(false);
 
         if (membresia instanceof MembresiaBasica) {
@@ -113,6 +137,10 @@ public class MembresiaController {
                     String.valueOf(basica.getClasesGrupales())
             );
 
+            chkAccesoMaquinas.setSelected(
+                    basica.isAccesoMaquinas()
+            );
+
         } else if (membresia instanceof MembresiaPremium) {
 
             MembresiaPremium premium = (MembresiaPremium) membresia;
@@ -121,6 +149,10 @@ public class MembresiaController {
 
             txtCantidadClases.setText(
                     String.valueOf(premium.getClasesPersonalizadas())
+            );
+
+            chkAsesoriaNutricional.setSelected(
+                    premium.isAsesoriaNutricional()
             );
         }
 
@@ -262,13 +294,23 @@ public class MembresiaController {
 
                 if (membresiaEditar instanceof MembresiaBasica) {
 
-                    ((MembresiaBasica) membresiaEditar)
-                            .setClasesGrupales(cantidad);
+                    MembresiaBasica basica =
+                            (MembresiaBasica) membresiaEditar;
 
-                } else {
+                    basica.setClasesGrupales(cantidad);
+                    basica.setAccesoMaquinas(
+                            chkAccesoMaquinas.isSelected()
+                    );
 
-                    ((MembresiaPremium) membresiaEditar)
-                            .setClasesPersonalizadas(cantidad);
+                } else if (membresiaEditar instanceof MembresiaPremium) {
+
+                    MembresiaPremium premium =
+                            (MembresiaPremium) membresiaEditar;
+
+                    premium.setClasesPersonalizadas(cantidad);
+                    premium.setAsesoriaNutricional(
+                            chkAsesoriaNutricional.isSelected()
+                    );
                 }
 
                 membresiaEditar.setDuracionMeses(duracion);
@@ -294,7 +336,8 @@ public class MembresiaController {
                             fecha,
                             duracion,
                             socio,
-                            cantidad
+                            cantidad,
+                            chkAccesoMaquinas.isSelected()
                     );
 
                 } else {
@@ -304,11 +347,11 @@ public class MembresiaController {
                             fecha,
                             duracion,
                             socio,
-                            cantidad
+                            cantidad,
+                            chkAsesoriaNutricional.isSelected()
                     );
                 }
 
-                // El estado inicial siempre es Pendiente.
                 nueva.setEstado("Pendiente");
 
                 repository.registrarMembresia(nueva);

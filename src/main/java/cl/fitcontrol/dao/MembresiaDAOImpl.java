@@ -17,8 +17,9 @@ public class MembresiaDAOImpl implements MembresiaDAO {
 
         String sql = "INSERT INTO membresia " +
                 "(codigo, fecha_inicio, duracion_meses, estado, tipo, " +
-                "clases_grupales, clases_personalizadas, id_socio) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, " +
+                "clases_grupales, clases_personalizadas, " +
+                "acceso_maquinas, asesoria_nutricional, id_socio) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, " +
                 "(SELECT id_socio FROM socio WHERE rut = ?))";
 
         try (Connection conexion = ConexionBD.conectar();
@@ -36,6 +37,8 @@ public class MembresiaDAOImpl implements MembresiaDAO {
                 consulta.setString(5, "Basica");
                 consulta.setInt(6, basica.getClasesGrupales());
                 consulta.setInt(7, 0);
+                consulta.setBoolean(8, basica.isAccesoMaquinas());
+                consulta.setBoolean(9, false);
 
             } else if (membresia instanceof MembresiaPremium) {
 
@@ -44,12 +47,14 @@ public class MembresiaDAOImpl implements MembresiaDAO {
                 consulta.setString(5, "Premium");
                 consulta.setInt(6, 0);
                 consulta.setInt(7, premium.getClasesPersonalizadas());
+                consulta.setBoolean(8, false);
+                consulta.setBoolean(9, premium.isAsesoriaNutricional());
 
             } else {
                 throw new SQLException("Tipo de membresia no valido");
             }
 
-            consulta.setString(8, membresia.getSocio().getRut());
+            consulta.setString(10, membresia.getSocio().getRut());
 
             consulta.executeUpdate();
         }
@@ -86,7 +91,8 @@ public class MembresiaDAOImpl implements MembresiaDAO {
                             resultado.getDate("fecha_inicio").toLocalDate(),
                             resultado.getInt("duracion_meses"),
                             socio,
-                            resultado.getInt("clases_grupales")
+                            resultado.getInt("clases_grupales"),
+                            resultado.getBoolean("acceso_maquinas")
                     );
 
                 } else {
@@ -96,7 +102,8 @@ public class MembresiaDAOImpl implements MembresiaDAO {
                             resultado.getDate("fecha_inicio").toLocalDate(),
                             resultado.getInt("duracion_meses"),
                             socio,
-                            resultado.getInt("clases_personalizadas")
+                            resultado.getInt("clases_personalizadas"),
+                            resultado.getBoolean("asesoria_nutricional")
                     );
                 }
 
@@ -114,7 +121,8 @@ public class MembresiaDAOImpl implements MembresiaDAO {
 
         String sql = "UPDATE membresia SET estado = ?, " +
                 "duracion_meses = ?, clases_grupales = ?, " +
-                "clases_personalizadas = ? WHERE codigo = ?";
+                "clases_personalizadas = ?, acceso_maquinas = ?, " +
+                "asesoria_nutricional = ? WHERE codigo = ?";
 
         try (Connection conexion = ConexionBD.conectar();
              PreparedStatement consulta = conexion.prepareStatement(sql)) {
@@ -128,6 +136,8 @@ public class MembresiaDAOImpl implements MembresiaDAO {
 
                 consulta.setInt(3, basica.getClasesGrupales());
                 consulta.setInt(4, 0);
+                consulta.setBoolean(5, basica.isAccesoMaquinas());
+                consulta.setBoolean(6, false);
 
             } else if (membresia instanceof MembresiaPremium) {
 
@@ -135,12 +145,14 @@ public class MembresiaDAOImpl implements MembresiaDAO {
 
                 consulta.setInt(3, 0);
                 consulta.setInt(4, premium.getClasesPersonalizadas());
+                consulta.setBoolean(5, false);
+                consulta.setBoolean(6, premium.isAsesoriaNutricional());
 
             } else {
                 throw new SQLException("Tipo de membresia no valido");
             }
 
-            consulta.setString(5, membresia.getCodigo());
+            consulta.setString(7, membresia.getCodigo());
 
             consulta.executeUpdate();
         }
@@ -155,7 +167,6 @@ public class MembresiaDAOImpl implements MembresiaDAO {
              PreparedStatement consulta = conexion.prepareStatement(sql)) {
 
             consulta.setString(1, codigo);
-
             consulta.executeUpdate();
         }
     }

@@ -5,6 +5,7 @@
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.layout.HBox?>
@@ -13,9 +14,10 @@
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="cl.fitcontrol.controlador.MembresiaController"
             prefWidth="500.0"
-            prefHeight="550.0">
+            prefHeight="650.0">
 
     <children>
+
         <VBox spacing="12.0"
               AnchorPane.topAnchor="20.0"
               AnchorPane.leftAnchor="25.0"
@@ -25,13 +27,16 @@
                    style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
 
             <Label text="Codigo de membresia"/>
-            <TextField fx:id="txtCodigo" promptText="Ejemplo: BAS-001"/>
+            <TextField fx:id="txtCodigo"
+                       promptText="Ejemplo: BAS-001"/>
 
             <Label text="Fecha de inicio"/>
-            <DatePicker fx:id="fechaInicio" maxWidth="Infinity"/>
+            <DatePicker fx:id="fechaInicio"
+                        maxWidth="Infinity"/>
 
             <Label text="Duracion (meses)"/>
-            <TextField fx:id="txtDuracion" promptText="1 a 24"/>
+            <TextField fx:id="txtDuracion"
+                       promptText="1 a 24"/>
 
             <Label text="Socio"/>
             <ComboBox fx:id="cmbSocio"
@@ -43,8 +48,17 @@
                       promptText="Seleccione tipo"
                       maxWidth="Infinity"/>
 
-            <Label fx:id="lblCantidadClases" text="Cantidad de clases"/>
-            <TextField fx:id="txtCantidadClases" promptText="Ingrese cantidad"/>
+            <Label fx:id="lblCantidadClases"
+                   text="Cantidad de clases"/>
+
+            <TextField fx:id="txtCantidadClases"
+                       promptText="Ingrese cantidad"/>
+
+            <CheckBox fx:id="chkAccesoMaquinas"
+                      text="Incluye acceso a maquinas"/>
+
+            <CheckBox fx:id="chkAsesoriaNutricional"
+                      text="Incluye asesoria nutricional"/>
 
             <Label text="Estado"/>
             <ComboBox fx:id="cmbEstado"
@@ -52,10 +66,14 @@
                       maxWidth="Infinity"/>
 
             <HBox spacing="10.0">
-                <Button text="Guardar" onAction="#guardar"/>
-                <Button text="Cancelar" onAction="#cancelar"/>
+                <Button text="Guardar"
+                        onAction="#guardar"/>
+
+                <Button text="Cancelar"
+                        onAction="#cancelar"/>
             </HBox>
 
         </VBox>
+
     </children>
 </AnchorPane>
