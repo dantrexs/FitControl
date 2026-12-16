@@ -31,3 +31,185 @@ public class App extends Application {
 - Scene: contiene lo que veremos en la ventana.
 - Stage: representa la ventana principal.
 - launch: ejecuta la aplicación.
+
+Clases Model:
+
+Socio :
+¿Qué estamos haciendo?
+- private: protege los datos de la clase.
+- Socio(...): constructor que recibe los datos al crear un socio.
+- get: permite consultar un atributo.
+- set: permite modificar un atributo.
+
+interface :
+
+¿Qué hace?
+Una interfaz establece un método que las clases que la implementen deberán desarrollar.
+
+En nuestro caso:
+- calcularPrecio() permitirá calcular el precio de una membresía.
+- La membresía básica tendrá un precio.
+- La membresía premium tendrá otro precio.
+Esto nos permitirá aplicar abstracción y polimorfismo más adelante.
+
+Membresia.java.
+
+Esta será una clase abstracta, de la que heredarán las membresías Básica y Premium.
+
+¿Qué estamos aplicando?
+- abstract: significa que no podemos crear directamente una membresía genérica.
+- implements Contratable: obliga a las clases concretas a implementar el cálculo del precio.
+- private: protege los atributos.
+- LocalDate: permite guardar fechas.
+- this.estado = "Pendiente": toda membresía nueva comienza pendiente.
+- Socio socio: relaciona la membresía con su dueño.
+
+Membresia basica :
+
+¿Qué estamos aplicando?
+- extends Membresia: hereda los atributos y métodos de la clase padre.
+- super(...): utiliza el constructor de Membresia.
+- clasesGrupales: guarda la cantidad de clases grupales contratadas.
+- @Override: indica que estamos implementando el método de la interfaz.
+- calcularPrecio(): calcula $20.000 por cada mes contratado.
+Ejemplo: si una persona contrata 3 meses:
+\[
+20.000 \times 3 = 60.000
+\]
+
+membresia premium :
+¿Qué representa?
+- Es una membresía Premium.
+- Permite registrar clases personalizadas.
+- Cuesta $35.000 por mes.
+- Hereda los datos generales de Membresia.
+
+
+CAMBIO DE CONTEXTO
+
+SOCIO:
+Qué cambiamos?
+- Quitamos las expresiones regulares.
+- Usamos isEmpty() para revisar campos vacíos.
+- Usamos length() para revisar el teléfono.
+- Usamos contains() para revisar que el correo tenga @
+
+membresia :
+¿Qué estamos haciendo?
+- El código de la membresía no puede estar vacío.
+- La duración debe ser entre 1 y 24 meses.
+- Debe existir una fecha de inicio.
+- Debe tener un socio asociado.
+- Toda membresía nueva comienza en estado Pendiente.
+
+membresia basica:
+¿Qué agregamos?
+- Las clases grupales pueden ser desde 0 hasta 12.
+- Si alguien ingresa 13 o un número negativo, se genera una excepción.
+- El precio sigue siendo $20.000 por mes.
+
+membresia premium:
+¿Qué agregamos?
+- Permite entre 0 y 20 clases personalizadas.
+- No permite números negativos ni superar las 20 clases.
+- El precio es de $35.000 por mes.
+- Mantiene la herencia de Membresia.
+
+siguiente paso
+
+UTIL
+
+conexion base de datos:
+
+¿Qué significa cada cosa?
+- URL: dirección de nuestra base de datos.
+- USUARIO: usuario de MySQL.
+- CLAVE: contraseña de MySQL.
+- conectar(): intenta establecer la conexión con la base de datos.
+
+Dao
+
+Socio dao:
+
+¿Qué hace cada método?
+Método	Función
+registrar()	Guarda un socio nuevo.
+listar()	Muestra todos los socios.
+modificar()	Actualiza los datos de un socio.
+eliminar()	Elimina un socio usando su RUT.
+Con esto tenemos las cuatro operaciones CRUD para socios.
+
+
+membresia dao:
+
+¿Qué estamos haciendo?
+- registrar(): guarda una membresía en MySQL.
+- instanceof: permite reconocer si es Básica o Premium.
+- PreparedStatement: envía los datos de forma segura mediante parámetros.
+- Busca el socio por su RUT para guardar su identificador en la membresía.
+Importante: primero debe existir el socio en la tabla socio, porque cada membresía necesita estar asociada a uno.
+
+¿Qué tenemos ahora?
+Operación	Función
+Registrar	Guarda membresías.
+Listar	Consulta todas las membresías.
+Modificar	Cambia estado y duración.
+Eliminar	Elimina por código.
+Ojo: por ahora modificar() solo cambia el estado y la duración, no el tipo ni la cantidad de clases.
+
+
+principal.fxml
+¿Qué estamos creando?
+FITCONTROL
+Sistema de Gestión de Gimnasio
+Socios
+Membresías
+
+Administración de socios
+RUT · Nombre · Teléfono · Correo
+Registrar
+Modificar
+Eliminar
+Limpiar
+
+Vista ilustrativa de la estructura que estamos creando.
+
+Por ahora los botones y campos son solamente visuales; después los conectaremos con los controladores y los DAO para que funcionen realmente.
+
+principal controller :
+
+¿Qué hace este código?
+- Conecta el controlador con los campos de socios.
+- Configura las columnas de la tabla.
+- Consulta los socios guardados en MySQL.
+- Muestra los datos en la pantalla.
+
+¿Qué acabamos de conectar?
+- Los cuatro campos de socios tienen sus respectivos fx:id.
+- La tabla tiene sus cuatro columnas identificadas.
+- El FXML reconoce nuestro PrincipalController.
+- Al iniciar la aplicación, el controlador podrá cargar los socios desde MySQL.
+
+Membresia
+
+principal controller:
+
+¿Para qué sirve?
+Estos campos permitirán:
+- Ingresar el código de la membresía.
+- Elegir fecha y duración.
+- Seleccionar un socio existente.
+- Elegir Básica o Premium.
+- Ingresar las clases correspondientes.
+- Elegir el estado.
+- Mostrar las membresías registradas.
+
+
+modificacion principal controller
+¿Qué incorpora este código?
+- Mantiene el CRUD de Socios que ya probamos.
+- Carga los socios registrados.
+- Carga las membresías desde MySQL.
+- Permite construir una membresía Básica o Premium.
+- Calcula el precio total según su duración.
+- Guarda la membresía mediante MembresiaDAO.
