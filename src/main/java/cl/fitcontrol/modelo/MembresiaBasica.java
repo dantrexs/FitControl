@@ -6,7 +6,7 @@ import java.time.LocalDate;
 public class MembresiaBasica extends Membresia {
 
     private int clasesGrupales;
-    private boolean accesoMaquinas;
+    private boolean accesoMaquinas; 
 
     public MembresiaBasica(String codigo, LocalDate fechaInicio,
                            int duracionMeses, Socio socio,
