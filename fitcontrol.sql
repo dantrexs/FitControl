@@ -33,6 +33,8 @@ CREATE TABLE IF NOT EXISTS membresia (
     tipo VARCHAR(20) NOT NULL,
     clases_grupales INT DEFAULT 0,
     clases_personalizadas INT DEFAULT 0,
+    acceso_maquinas BOOLEAN NOT NULL DEFAULT FALSE,
+    asesoria_nutricional BOOLEAN NOT NULL DEFAULT FALSE,
     id_socio INT NOT NULL,
 
     CONSTRAINT fk_membresia_socio
